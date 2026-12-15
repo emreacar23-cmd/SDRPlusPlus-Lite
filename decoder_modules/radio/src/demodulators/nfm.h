@@ -51,6 +51,22 @@ namespace demod {
             }
         }
 
+        bool applyProfile(const json& profile) override {
+            if (!profile.is_object()) { return false; }
+            bool changed = false;
+            if (profile.contains("low_pass") && profile["low_pass"].is_boolean()) {
+                _lowPass = profile["low_pass"].get<bool>();
+                demod.setLowPass(_lowPass);
+                changed = true;
+            }
+            if (profile.contains("high_pass") && profile["high_pass"].is_boolean()) {
+                _highPass = profile["high_pass"].get<bool>();
+                demod.setHighPass(_highPass);
+                changed = true;
+            }
+            return changed;
+        }
+
         void setBandwidth(double bandwidth) {
             demod.setBandwidth(bandwidth);
         }

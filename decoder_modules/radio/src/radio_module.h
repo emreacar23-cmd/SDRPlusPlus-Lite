@@ -1295,6 +1295,12 @@ private:
             float* _in = (float*)in;
             _this->setSquelchLevel(*_in);
         }
+        else if (code == RADIO_IFACE_CMD_SET_DEMOD_PROFILE && in && _this->enabled) {
+            json* _in = (json*)in;
+            if (_in->is_object()) {
+                _this->selectedDemod->applyProfile(*_in);
+            }
+        }
         else {
             return;
         }

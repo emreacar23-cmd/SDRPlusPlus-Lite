@@ -23,6 +23,18 @@ A lightweight, touch-first SDR++-based receiver focused on Android TV boxes and 
 4. Keep experimental changes on feature branches and merge only after build and device tests.
 5. Record upstream origins and preserve all applicable copyright and license notices.
 
+## Non-negotiable requirement: background operation
+
+Preserve SDR++Brown's Android background-operation behavior as a core requirement. Selected SDRIAK changes must not replace or regress Brown's Android lifecycle, receiver runtime, audio handling, or process behavior.
+
+Before changing Android lifecycle or power-management code, document and test the current Brown behavior separately for:
+- App moved to the background while SDR reception is active.
+- Device screen turned off while SDR reception is active.
+- Returning to the app after its window is recreated.
+- Audio output and SDR reception continuity during each transition.
+
+Do not introduce SDRIAK lifecycle or sleep-management behavior as part of unrelated UI ports. Any future lifecycle change must preserve Brown's working behavior and be validated on the target Android device.
+
 ## First milestone: touch-friendly menu panel
 
 Add Android single-finger drag-to-scroll for the menu: the user can swipe vertically from anywhere in the menu content, without needing to grab the scrollbar. Preserve taps, buttons, sliders, menu reorder/long-press interactions, waterfall gestures, and desktop mouse behavior. Port and adapt SDRIAK's touch-scroll recognizer rather than implementing a separate panel-movement gesture.

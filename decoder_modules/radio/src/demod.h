@@ -53,6 +53,8 @@ namespace demod {
         // demodulator, which answers with JSON or an empty string. Lets a mode
         // that carries its own state (DAB) be driven from the debug API.
         virtual std::string handleDebugCommand(const std::string& cmd, const std::string& args) { return ""; }
+        // Apply only mode-specific keys explicitly supplied by a channel profile.
+        virtual bool applyProfile(const json& profile) { return false; }
         // Room this mode wants beside the waterfall for its own panels.
         virtual float getExtraMenuWidth() { return 0.0f; }
     };

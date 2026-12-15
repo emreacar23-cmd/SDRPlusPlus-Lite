@@ -1141,6 +1141,21 @@ void applyBookmark(FrequencyBookmark bm, std::string vfoName) {
                 core::modComManager.callInterface(targetVfo, RADIO_IFACE_CMD_SET_MODE, &mode, NULL);
             }
             core::modComManager.callInterface(targetVfo, RADIO_IFACE_CMD_SET_BANDWIDTH, &bandwidth, NULL);
+
+            // Apply optional channel profile values only when explicitly present.
+            // This preserves legacy bookmark behavior and leaves unspecified
+            // per-demodulator settings untouched.
+            if (bm.profile.is_object() && bm.profile.contains("squelch") && bm.profile["squelch"].is_object()) {
+                const auto& squelchProfile = bm.profile["squelch"];
+                if (squelchProfile.contains("enabled") && squelchProfile["enabled"].is_boolean()) {
+                    bool enabled = squelchProfile["enabled"].get<bool>();
+                    core::modComManager.callInterface(targetVfo, RADIO_IFACE_CMD_SET_SQUELCH_ENABLED, &enabled, NULL);
+                }
+                if (squelchProfile.contains("level_db") && squelchProfile["level_db"].is_number()) {
+                    float level = (float)squelchProfile["level_db"].get<double>();
+                    core::modComManager.callInterface(targetVfo, RADIO_IFACE_CMD_SET_SQUELCH_LEVEL, &level, NULL);
+                }
+            }
         }
     }
     tuner::tune(tuner::TUNER_MODE_NORMAL, targetVfo, bm.frequency);

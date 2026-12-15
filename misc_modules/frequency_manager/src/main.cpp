@@ -1156,6 +1156,10 @@ void applyBookmark(FrequencyBookmark bm, std::string vfoName) {
                     core::modComManager.callInterface(targetVfo, RADIO_IFACE_CMD_SET_SQUELCH_LEVEL, &level, NULL);
                 }
             }
+            if (bm.profile.is_object() && bm.profile.contains("demod") && bm.profile["demod"].is_object()) {
+                json demodProfile = bm.profile["demod"];
+                core::modComManager.callInterface(targetVfo, RADIO_IFACE_CMD_SET_DEMOD_PROFILE, &demodProfile, NULL);
+            }
         }
     }
     tuner::tune(tuner::TUNER_MODE_NORMAL, targetVfo, bm.frequency);

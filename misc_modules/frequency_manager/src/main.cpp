@@ -146,6 +146,7 @@ public:
                 bookmark["mode_id"] = demodId;
                 bookmark["vfo"] = bm.vfoName;
                 bookmark["vfo_available"] = bm.vfoName.empty() || sigpath::vfoManager.vfoExists(bm.vfoName);
+                bookmark["profile"] = bm.profile;
                 bms.push_back(bookmark);
             }
             return json{{"bookmarks", bms}, {"list", selectedListName}}.dump();
@@ -205,6 +206,28 @@ public:
                 return json{{"status", "ok"}, {"name", bmName}, {"frequency", frequency}, {"bandwidth", bandwidth}, {"mode_index", modeIndex}, {"mode_id", modeId}}.dump();
             } catch (const std::exception& e) {
                 return json{{"error", std::string("parse error: ") + e.what()}}.dump();
+            }
+        }
+        if (cmd == "set_bookmark_profile") {
+            size_t separator = args.find('|');
+            if (separator == std::string::npos || separator == 0) {
+                return json{{"error", "invalid format. Use: bookmark_name|profile_json"}}.dump();
+            }
+            const std::string bookmarkName = args.substr(0, separator);
+            auto it = bookmarks.find(bookmarkName);
+            if (it == bookmarks.end()) {
+                return json{{"error", "bookmark not found: " + bookmarkName}}.dump();
+            }
+            try {
+                json profile = json::parse(args.substr(separator + 1));
+                if (!profile.is_object()) {
+                    return json{{"error", "profile must be a JSON object"}}.dump();
+                }
+                it->second.profile = std::move(profile);
+                saveByName(selectedListName);
+                return json{{"status", "ok"}, {"name", bookmarkName}, {"profile", it->second.profile}}.dump();
+            } catch (const std::exception& e) {
+                return json{{"error", std::string("invalid profile JSON: ") + e.what()}}.dump();
             }
         }
         if (cmd == "remove_bookmark") {
@@ -467,6 +490,7 @@ private:
                 wbm.bookmarkName = bookmarkName;
                 wbm.bookmark.frequency = config.conf["lists"][listName]["bookmarks"][bookmarkName]["frequency"];
                 wbm.bookmark.bandwidth = config.conf["lists"][listName]["bookmarks"][bookmarkName]["bandwidth"];
+                wbm.bookmark.profile = config.conf["lists"][listName]["bookmarks"][bookmarkName].value("profile", json::object());
                 int mode = config.conf["lists"][listName]["bookmarks"][bookmarkName].value("mode", -1);
                 wbm.bookmark.vfoName = config.conf["lists"][listName]["bookmarks"][bookmarkName].value("vfo", "");
                 wbm.bookmark.mode = mode;
@@ -512,6 +536,8 @@ private:
             FrequencyBookmark fbm;
             fbm.frequency = bm["frequency"];
             fbm.bandwidth = bm["bandwidth"];
+            fbm.profile = bm.value("profile", json::object());
+            if (!fbm.profile.is_object()) { fbm.profile = json::object(); }
             fbm.mode = bm.value("mode", -1);
             fbm.vfoName = bm.value("vfo", "");
             auto radio = getRadioForVfo(fbm.vfoName);
@@ -555,6 +581,9 @@ private:
             flog::info("bm.mode={}, bm.modeIndex={}, demodId={}", bm.mode, (int)bm.modeIndex, demodId);
             config.conf["lists"][listName]["bookmarks"][bmName]["mode"] = demodId;
             config.conf["lists"][listName]["bookmarks"][bmName]["vfo"] = bm.vfoName;
+            if (!bm.profile.empty()) {
+                config.conf["lists"][listName]["bookmarks"][bmName]["profile"] = bm.profile;
+            }
         }
         refreshWaterfallBookmarks(false);
         config.release(true);
@@ -1034,6 +1063,8 @@ again:
             FrequencyBookmark fbm;
             fbm.frequency = bm["frequency"];
             fbm.bandwidth = bm["bandwidth"];
+            fbm.profile = bm.value("profile", json::object());
+            if (!fbm.profile.is_object()) { fbm.profile = json::object(); }
             fbm.mode = bm.value("mode", -1);
             fbm.vfoName = bm.value("vfo", "");
             auto bmRadio = getRadioForVfo(fbm.vfoName);

@@ -491,6 +491,7 @@ private:
                 wbm.bookmark.frequency = config.conf["lists"][listName]["bookmarks"][bookmarkName]["frequency"];
                 wbm.bookmark.bandwidth = config.conf["lists"][listName]["bookmarks"][bookmarkName]["bandwidth"];
                 wbm.bookmark.profile = config.conf["lists"][listName]["bookmarks"][bookmarkName].value("profile", json::object());
+                if (!wbm.bookmark.profile.is_object()) { wbm.bookmark.profile = json::object(); }
                 int mode = config.conf["lists"][listName]["bookmarks"][bookmarkName].value("mode", -1);
                 wbm.bookmark.vfoName = config.conf["lists"][listName]["bookmarks"][bookmarkName].value("vfo", "");
                 wbm.bookmark.mode = mode;

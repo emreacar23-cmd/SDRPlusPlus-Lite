@@ -39,6 +39,14 @@ The initial Lite profile should retain:
 
 Other hardware backends and specialized decoders should be optional and excluded from the default Android TV build unless required.
 
+## Repository branch workflow
+
+- `master`: stable, tested baseline.
+- `feature/*`: isolated implementation work.
+- Do not commit experimental changes directly to `master`.
+- Keep upstream Brown and SDRIAK integration commits attributable and reviewable.
+- Do not remove code or dependencies until the Android build profile is verified.
+
 ## License and attribution
 
 This project is derived from SDR++Brown and may incorporate selected changes from SDRIAK. See the upstream repositories and the license files in this repository for attribution and redistribution terms:

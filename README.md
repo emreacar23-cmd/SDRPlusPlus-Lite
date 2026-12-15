@@ -25,7 +25,7 @@ A lightweight, touch-first SDR++-based receiver focused on Android TV boxes and 
 
 ## First milestone: touch-friendly menu panel
 
-Add a gesture that moves the entire menu panel vertically by dragging a dedicated handle/header area. This is distinct from scrolling the menu's contents. Existing taps, menu controls, waterfall gestures, and desktop pointer behavior must remain intact.
+Add Android single-finger drag-to-scroll for the menu: the user can swipe vertically from anywhere in the menu content, without needing to grab the scrollbar. Preserve taps, buttons, sliders, menu reorder/long-press interactions, waterfall gestures, and desktop mouse behavior. Port and adapt SDRIAK's touch-scroll recognizer rather than implementing a separate panel-movement gesture.
 
 ## Build profile
 

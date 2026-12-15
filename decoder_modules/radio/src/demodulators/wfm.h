@@ -253,6 +253,34 @@ namespace demod {
             }
         }
 
+        bool applyProfile(const json& profile) override {
+            if (!profile.is_object()) { return false; }
+            bool changed = false;
+            if (profile.contains("stereo") && profile["stereo"].is_boolean()) {
+                setStereo(profile["stereo"].get<bool>());
+                changed = true;
+            }
+            if (profile.contains("low_pass") && profile["low_pass"].is_boolean()) {
+                _lowPass = profile["low_pass"].get<bool>();
+                demod.setLowPass(_lowPass);
+                changed = true;
+            }
+            if (profile.contains("rds") && profile["rds"].is_boolean()) {
+                _rds = profile["rds"].get<bool>();
+                demod.setRDSOut(_rds);
+                changed = true;
+            }
+            if (profile.contains("rds_info") && profile["rds_info"].is_boolean()) {
+                setAdvancedRds(profile["rds_info"].get<bool>());
+                changed = true;
+            }
+            if (profile.contains("rds_incremental") && profile["rds_incremental"].is_boolean()) {
+                _rdsIncremental = profile["rds_incremental"].get<bool>();
+                changed = true;
+            }
+            return changed;
+        }
+
         void setBandwidth(double bandwidth) {
             demod.setDeviation(bandwidth / 2.0f);
         }

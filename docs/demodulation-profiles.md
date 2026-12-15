@@ -66,6 +66,21 @@ Only apply settings supported by the active demodulator:
 
 Do not force a generic AGC, stereo or deemphasis value onto modes that do not support it. Keep existing DSP configuration methods as the source of truth.
 
+## Bookmark profile storage (implemented on feature/demodulation-profiles)
+
+The Frequency Manager now carries an optional JSON object named `profile` on each `FrequencyBookmark`.
+
+- Legacy bookmarks without `profile` load as an empty object and remain valid.
+- The profile is preserved when loading/saving lists, editing a bookmark, importing/exporting bookmark JSON, and refreshing waterfall bookmark entries.
+- `get_bookmarks` includes the `profile` object in each returned bookmark.
+- Debug command `set_bookmark_profile` accepts `bookmark_name|profile_json`; the JSON value must be an object. Example:
+
+```text
+set_bookmark_profile|Local FM|{"schema_version":1,"squelch":{"enabled":true,"level_db":-65}}
+```
+
+The profile object is intentionally stored as opaque JSON at this stage. No profile field is applied to the DSP yet. The next implementation step is to define validated, mode-aware fields and add explicit radio-interface get/set commands before enabling profile recall. Unknown profile keys must be preserved across import/export for forward compatibility.
+
 ## Implementation sequence
 
 1. Preserve this source-code baseline and add tests around profile selection/resolution without changing the DSP or Android lifecycle.

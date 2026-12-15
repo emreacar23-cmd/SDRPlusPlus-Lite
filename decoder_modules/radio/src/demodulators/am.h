@@ -1,5 +1,6 @@
 #pragma once
 #include "../demod.h"
+#include <algorithm>
 #include <dsp/demod/am.h>
 
 namespace demod {

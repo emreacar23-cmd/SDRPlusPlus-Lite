@@ -64,6 +64,27 @@ namespace demod {
             }
         }
 
+        bool applyProfile(const json& profile) override {
+            if (!profile.is_object()) { return false; }
+            bool changed = false;
+            if (profile.contains("agc_attack_ms") && profile["agc_attack_ms"].is_number()) {
+                agcAttack = std::clamp(profile["agc_attack_ms"].get<float>(), 1.0f, 200.0f);
+                demod.setAGCAttack(agcAttack / getIFSampleRate());
+                changed = true;
+            }
+            if (profile.contains("agc_decay_ms") && profile["agc_decay_ms"].is_number()) {
+                agcDecay = std::clamp(profile["agc_decay_ms"].get<float>(), 1.0f, 20.0f);
+                demod.setAGCDecay(agcDecay / getIFSampleRate());
+                changed = true;
+            }
+            if (profile.contains("carrier_agc") && profile["carrier_agc"].is_boolean()) {
+                carrierAgc = profile["carrier_agc"].get<bool>();
+                demod.setAGCMode(carrierAgc ? dsp::demod::AM<dsp::stereo_t>::AGCMode::CARRIER : dsp::demod::AM<dsp::stereo_t>::AGCMode::AUDIO);
+                changed = true;
+            }
+            return changed;
+        }
+
         void setBandwidth(double bandwidth) { demod.setBandwidth(bandwidth); }
 
         void setInput(dsp::stream<dsp::complex_t>* input) { demod.setInput(input); }

@@ -79,7 +79,33 @@ The Frequency Manager now carries an optional JSON object named `profile` on eac
 set_bookmark_profile|Local FM|{"schema_version":1,"squelch":{"enabled":true,"level_db":-65}}
 ```
 
-The profile object is intentionally stored as opaque JSON at this stage. No profile field is applied to the DSP yet. The next implementation step is to define validated, mode-aware fields and add explicit radio-interface get/set commands before enabling profile recall. Unknown profile keys must be preserved across import/export for forward compatibility.
+The profile object is stored as JSON and unknown keys are preserved. The first applied profile fields are:
+- `squelch.enabled` (boolean)
+- `squelch.level_db` (number; the existing radio setter clamps this to the supported range)
+
+When a bookmark is recalled, the selected mode is applied first, then the bookmark bandwidth, then any explicitly present squelch fields. Missing fields do not overwrite the current per-mode setting. Legacy bookmarks with no profile therefore behave as before.
+
+WFM stereo/RDS options, NFM IF noise reduction, AM AGC controls, noise blanker, deemphasis and other per-demodulator settings are not yet part of the applied bookmark-profile schema. They must be added through typed demodulator/radio-interface methods rather than by writing directly into config or guessing internal DSP state.
+
+## Verification checklist before release
+
+Static/source-level checks:
+- [ ] Legacy bookmark JSON without `profile` still loads.
+- [ ] A profile object survives list save/load and bookmark JSON import/export.
+- [ ] A non-object or malformed profile is rejected or normalized safely.
+- [ ] Bookmark recall applies mode before bandwidth and applies only valid squelch fields.
+- [ ] Squelch level is clamped by the existing radio module setter.
+- [ ] Profile recall does not change Android lifecycle, receiver threads, or audio routing.
+
+Target-device checks (X96 Max Plus Q2, Android 9, ARMv7):
+- [ ] Switch NFM → AM → WFM and confirm each mode restores its own bandwidth.
+- [ ] Confirm default bandwidths are used when no per-mode override exists.
+- [ ] Set a manual bandwidth in each mode, switch away and back, and confirm that mode's saved value returns.
+- [ ] Recall a channel with squelch enabled/level set; confirm audio gate behavior.
+- [ ] Recall a legacy channel without a profile; confirm no regression.
+- [ ] Repeat with SDR reception active, then background the app and turn the screen off; verify receiver/audio continuity separately.
+
+No build or device test is considered passed until its actual result is recorded. The branch currently has no GitHub Actions run for the latest commits.
 
 ## Implementation sequence
 

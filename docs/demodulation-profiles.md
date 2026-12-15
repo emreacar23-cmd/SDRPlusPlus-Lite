@@ -76,16 +76,21 @@ The Frequency Manager now carries an optional JSON object named `profile` on eac
 - Debug command `set_bookmark_profile` accepts `bookmark_name|profile_json`; the JSON value must be an object. Example:
 
 ```text
-set_bookmark_profile|Local FM|{"schema_version":1,"squelch":{"enabled":true,"level_db":-65}}
+set_bookmark_profile|Local FM|{"schema_version":1,"squelch":{"enabled":true,"level_db":-65},"demod":{"stereo":true,"rds":true}}
 ```
 
-The profile object is stored as JSON and unknown keys are preserved. The first applied profile fields are:
+The profile object is stored as JSON and unknown keys are preserved. The applied profile fields are:
 - `squelch.enabled` (boolean)
 - `squelch.level_db` (number; the existing radio setter clamps this to the supported range)
+- `demod.low_pass` and `demod.high_pass` (NFM)
+- `demod.stereo`, `demod.low_pass`, `demod.rds`, `demod.rds_info`, `demod.rds_incremental` (WFM)
+- `demod.agc_attack_ms`, `demod.agc_decay_ms`, `demod.carrier_agc` (AM)
 
-When a bookmark is recalled, the selected mode is applied first, then the bookmark bandwidth, then any explicitly present squelch fields. Missing fields do not overwrite the current per-mode setting. Legacy bookmarks with no profile therefore behave as before.
+Mode-specific fields are sent through a typed Radio Interface command to the active demodulator. Each demodulator ignores keys it does not support; numeric AM AGC values are clamped to the same ranges used by its controls.
 
-WFM stereo/RDS options, NFM IF noise reduction, AM AGC controls, noise blanker, deemphasis and other per-demodulator settings are not yet part of the applied bookmark-profile schema. They must be added through typed demodulator/radio-interface methods rather than by writing directly into config or guessing internal DSP state.
+When a bookmark is recalled, the selected mode is applied first, then the bookmark bandwidth, then squelch and mode-specific profile fields. Missing fields do not overwrite current settings. Legacy bookmarks with no profile therefore behave as before.
+
+NFM IF noise reduction, noise blanker, deemphasis and settings belonging to other demodulators are not yet part of the applied bookmark-profile schema.
 
 ## Verification checklist before release
 

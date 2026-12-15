@@ -88,12 +88,6 @@ public:
     int encoderWidth = 150;
     float buttonsWidthScale = 1.0;
 
-    // Drag the complete menu panel vertically on touch displays.
-    bool menuPanelDragging = false;
-    float menuPanelDragStartY = 0.0f;
-    float menuPanelDragStartOffsetY = 0.0f;
-    float menuPanelOffsetY = 0.0f;
-
     std::string currentDXInfo = "";
     bool doQSOAudioRecording = true;
     std::vector<StatusReporter *> statusSeporters;
